@@ -1,0 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+
+  /* === Core Brand Palette === */
+  --color-brand-navy: #0A1F44;
+  --color-brand-gold: #C2A55D;
+  --color-brand-bg: #F5F6F8;
+  --color-brand-charcoal: #2A2A2A;
+
+  /* === Aliases for legacy phantom tokens (do not use in new code) === */
+  --color-brand-green: #0A1F44;
+  /* maps to navy */
+  --color-brand-cream: #F5F6F8;
+  /* maps to brand-bg */
+  --color-brand-emerald: #0A1F44;
+  /* maps to navy */
+}
+
+@layer base {
+  body {
+    @apply bg-brand-bg text-brand-charcoal font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif text-brand-navy;
+  }
+}
+
+/* =============================================
+   Reusable Component Utilities
+   ============================================= */
+
+/* Navigation */
+.glass-nav {
+  @apply bg-white/95 backdrop-blur-md border-b border-brand-navy/8 sticky top-0 z-50;
+}
+
+/* Buttons — Primary (solid navy) */
+.btn-primary {
+  @apply bg-brand-navy text-white px-6 py-3 rounded-xl hover:bg-brand-navy/90 active:scale-[0.98] transition-all duration-200 uppercase tracking-widest text-xs font-bold shadow-sm;
+}
+
+/* Buttons — Outline (bordered navy) */
+.btn-outline {
+  @apply border border-brand-navy text-brand-navy px-6 py-3 rounded-xl hover:bg-brand-navy hover:text-white active:scale-[0.98] transition-all duration-200 uppercase tracking-widest text-xs font-bold;
+}
+
+/* Buttons — Ghost (text only) */
+.btn-ghost {
+  @apply text-brand-navy px-4 py-2 hover:text-brand-gold transition-colors duration-200 uppercase tracking-widest text-xs font-bold;
+}
+
+/* Buttons — WhatsApp CTA (ONLY place green is acceptable) */
+.btn-whatsapp {
+  @apply text-white px-6 py-4 text-xs font-bold uppercase tracking-widest transition-all duration-200 shadow-md flex items-center justify-center gap-2;
+  background-color: #25D366;
+}
+
+.btn-whatsapp:hover {
+  background-color: #20b959;
+}
+
+/* Cards */
+.card {
+  @apply bg-white border border-brand-navy/8 transition-shadow duration-300 hover:shadow-md;
+}
+
+/* Section headings */
+.section-label {
+  @apply text-[10px] font-bold uppercase tracking-[0.3em] text-brand-gold;
+}
+
+/* Subtle hover card lift */
+.card-hover {
+  @apply transition-transform duration-500 hover:-translate-y-1;
+}

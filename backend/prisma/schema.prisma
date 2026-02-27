@@ -1,0 +1,204 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String             @id @default(uuid())
+  email              String             @unique
+  passwordHash       String
+  name               String
+  role               Role               @default(RETAIL)
+
+  // Profile fields
+  phone              String?
+  country            String?
+  companyRole        String?
+
+  // Company details
+  companyName        String?
+  registrationNumber String?
+  taxId              String?
+  address            String?
+  city               String?
+  state              String?
+  website            String?
+  businessType       String?
+
+  // Verification
+  verificationStatus VerificationStatus @default(PENDING)
+  verificationNote   String?
+
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  orders             Order[]            // Orders placed by this user
+  adminCreatedOrders Order[]            @relation("AdminCreatedOrders") // Orders created by this user as admin
+
+  // Activity logs
+  activityLogs       ActivityLog[]      @relation("UserLogs")
+  adminLogs          ActivityLog[]      @relation("AdminLogs")
+
+  adminProducts      Product[]          @relation("AdminProducts")
+}
+
+model Order {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id])
+
+  totalAmount        Float
+  orderType          OrderType
+  paymentMethod      PaymentMethod @default(WHATSAPP_MANUAL)
+  status             OrderStatus   @default(PENDING)
+
+  // Admin-created order fields
+  productName        String?
+  notes              String?
+  createdByAdminId   String?
+  createdByAdmin     User?         @relation("AdminCreatedOrders", fields: [createdByAdminId], references: [id])
+
+  whatsAppReference  String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation("UserLogs", fields: [userId], references: [id])
+
+  // Who performed the action (relevant for admin-initiated logs)
+  adminId   String?
+  admin     User?    @relation("AdminLogs", fields: [adminId], references: [id])
+
+  type      LogType
+  action    String          // e.g. "ORDER_STATUS_CHANGED", "USER_VERIFIED", "PROFILE_UPDATED"
+  metadata  Json?           // { orderId, oldStatus, newStatus, reason, etc. }
+  createdAt DateTime        @default(now())
+}
+
+model Category {
+  id          String         @id @default(uuid())
+  name        String         @unique
+  slug        String         @unique
+  description String?
+  imageUrl    String?
+  status      CategoryStatus @default(ACTIVE)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  products    Product[]
+}
+
+model Product {
+  id               String        @id @default(uuid())
+  name             String
+  categoryId       String
+  category         Category      @relation(fields: [categoryId], references: [id])
+  description      String
+  fullDescription  String?
+  basePrice        Float
+  moq              Int           @default(1)
+  type             ProductType   @default(RETAIL)
+  status           ProductStatus @default(DRAFT)
+  featured         Boolean       @default(false)
+  
+  currency         CurrencyType  @default(INR)
+  imageUrl         String?
+  weightOptions    ProductWeightOption[]
+  
+  // Specific to Retail
+  retailPrice      Float?
+  stockQuantity    Int?
+  
+  // Specific to Wholesale/Export
+  exportNotes      String?
+  shippingInfo     String?
+  bulkPricing      Json?         // e.g., [{ minQty: 100, price: 9.50 }, ...]
+  
+  // Audit trail
+  createdByAdminId String
+  createdByAdmin   User          @relation("AdminProducts", fields: [createdByAdminId], references: [id])
+  updatedByAdminId String?
+  
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model ProductWeightOption {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String
+  price     Float?
+  isActive  Boolean  @default(true)
+  stock     Int?
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  RETAIL
+  WHOLESALE
+  ADMIN
+}
+
+enum OrderType {
+  RETAIL
+  WHOLESALE
+}
+
+enum PaymentMethod {
+  WHATSAPP_MANUAL
+  ADMIN_MANUAL
+  BANK_TRANSFER
+  STRIPE
+}
+
+enum OrderStatus {
+  PENDING
+  VERIFYING
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+enum VerificationStatus {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum LogType {
+  USER
+  ADMIN
+}
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CurrencyType {
+  INR
+  USD
+}
+
+enum ProductType {
+  RETAIL
+  INTERNATIONAL
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+}
